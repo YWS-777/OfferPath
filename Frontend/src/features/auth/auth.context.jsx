@@ -1,22 +1,16 @@
-import { createContext,useState } from "react";
+import { createContext, useState } from "react";
 
-
+// eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext()
 
-
-export const AuthProvider = ({ children }) => { 
-
+export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null)
     const [loading, setLoading] = useState(true)
-
-    
-
+    const [error, setError] = useState(null)
 
     return (
-        <AuthContext.Provider value={{user,setUser,loading,setLoading}} >
+        <AuthContext.Provider value={{ user, setUser, loading, setLoading, error, setError }}>
             {children}
         </AuthContext.Provider>
     )
-
-    
 }

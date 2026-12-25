@@ -2,21 +2,20 @@ import { useContext, useEffect } from "react";
 import { AuthContext } from "../auth.context";
 import { login, register, logout, getMe } from "../services/auth.api";
 
-
-
 export const useAuth = () => {
-
     const context = useContext(AuthContext)
-    const { user, setUser, loading, setLoading } = context
-
+    const { user, setUser, loading, setLoading, error, setError } = context
 
     const handleLogin = async ({ email, password }) => {
         setLoading(true)
+        setError(null)
         try {
             const data = await login({ email, password })
             setUser(data.user)
+            return true
         } catch (err) {
-
+            setError(err.response?.data?.message || err.message || "Login failed")
+            return false
         } finally {
             setLoading(false)
         }
@@ -24,11 +23,14 @@ export const useAuth = () => {
 
     const handleRegister = async ({ username, email, password }) => {
         setLoading(true)
+        setError(null)
         try {
             const data = await register({ username, email, password })
             setUser(data.user)
+            return true
         } catch (err) {
-
+            setError(err.response?.data?.message || err.message || "Registration failed")
+            return false
         } finally {
             setLoading(false)
         }
@@ -36,31 +38,31 @@ export const useAuth = () => {
 
     const handleLogout = async () => {
         setLoading(true)
+        setError(null)
         try {
-            const data = await logout()
+            await logout()
             setUser(null)
         } catch (err) {
-
+            setError(err.response?.data?.message || err.message || "Logout failed")
         } finally {
             setLoading(false)
         }
     }
 
     useEffect(() => {
-
         const getAndSetUser = async () => {
             try {
-
                 const data = await getMe()
                 setUser(data.user)
-            } catch (err) { } finally {
+            } catch {
+                setUser(null)
+            } finally {
                 setLoading(false)
             }
         }
 
         getAndSetUser()
+    }, [setUser, setLoading])
 
-    }, [])
-
-    return { user, loading, handleRegister, handleLogin, handleLogout }
+    return { user, loading, error, handleRegister, handleLogin, handleLogout }
 }
